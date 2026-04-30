@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products – ShopNow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .shimmer-bg { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 1000px 100%; animation: shimmer 1.5s infinite linear; }
+    .dark .shimmer-bg { background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%); background-size: 1000px 100%; }
+    @keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
+    .product-card:hover { transform: translateY(-4px); }
+    input[type=range] { -webkit-appearance: none; height: 4px; background: #e5e7eb; border-radius: 9999px; outline: none; }
+    .dark input[type=range] { background: #374151; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: #4f46e5; border-radius: 50%; cursor: pointer; }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 font-sans antialiased transition-colors duration-200">
+
+  <div id="header-container"></div>
+
+  <!-- ===== BREADCRUMB ===== -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <nav class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+      <a href="index.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Home</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <span id="breadcrumb-category" class="text-gray-900 dark:text-white font-medium capitalize">All Products</span>
+    </nav>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <div class="flex gap-6">
+
+      <!-- ===== SIDEBAR FILTERS ===== -->
+      <aside id="sidebar" class="hidden lg:block w-64 flex-shrink-0">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 sticky top-24 overflow-hidden">
+          <div class="p-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+            <h3 class="font-bold text-gray-900 dark:text-white">Filters</h3>
+            <button id="clear-filters" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Clear all</button>
+          </div>
+
+          <!-- Category filter -->
+          <div class="p-5 border-b border-gray-100 dark:border-gray-700">
+            <h4 class="font-semibold text-sm text-gray-900 dark:text-white mb-3">Category</h4>
+            <div class="space-y-2" id="category-filters">
+              <!-- rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Price range -->
+          <div class="p-5 border-b border-gray-100 dark:border-gray-700">
+            <h4 class="font-semibold text-sm text-gray-900 dark:text-white mb-3">Price Range</h4>
+            <div class="space-y-3">
+              <div class="flex gap-2">
+                <div class="flex-1">
+                  <label class="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Min</label>
+                  <input id="price-min" type="number" value="0" min="0" placeholder="₹0"
+                    class="w-full px-2.5 py-1.5 text-xs border border-gray-200 dark:border-gray-600 rounded-lg bg-transparent dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </div>
+                <div class="flex-1">
+                  <label class="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Max</label>
+                  <input id="price-max" type="number" value="3000" min="0" placeholder="₹3000"
+                    class="w-full px-2.5 py-1.5 text-xs border border-gray-200 dark:border-gray-600 rounded-lg bg-transparent dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </div>
+              </div>
+              <input id="price-range" type="range" min="0" max="3000" value="3000" class="w-full">
+              <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+                <span>₹0</span>
+                <span id="price-display" class="font-semibold text-indigo-600 dark:text-indigo-400">Up to ₹3000</span>
+                <span>₹3000</span>
+              </div>
+              <button id="apply-price" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 rounded-lg transition-colors">Apply</button>
+            </div>
+          </div>
+
+          <!-- Rating filter -->
+          <div class="p-5 border-b border-gray-100 dark:border-gray-700">
+            <h4 class="font-semibold text-sm text-gray-900 dark:text-white mb-3">Rating</h4>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2 cursor-pointer group">
+                <input type="radio" name="rating" value="4.5" class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                <span class="flex text-yellow-400 text-sm">★★★★½</span>
+                <span class="text-xs text-gray-600 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">4.5+</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer group">
+                <input type="radio" name="rating" value="4" class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                <span class="flex text-yellow-400 text-sm">★★★★</span>
+                <span class="text-xs text-gray-600 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">4+</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer group">
+                <input type="radio" name="rating" value="3.5" class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                <span class="flex text-yellow-400 text-sm">★★★½</span>
+                <span class="text-xs text-gray-600 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">3.5+</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer group">
+                <input type="radio" name="rating" value="3" class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                <span class="flex text-yellow-400 text-sm">★★★</span>
+                <span class="text-xs text-gray-600 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">3+</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Discount filter -->
+          <div class="p-5">
+            <h4 class="font-semibold text-sm text-gray-900 dark:text-white mb-3">Discount</h4>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2 cursor-pointer group">
+                <input type="checkbox" name="discount" value="10" class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                <span class="text-xs text-gray-600 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">10% or more off</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer group">
+                <input type="checkbox" name="discount" value="20" class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                <span class="text-xs text-gray-600 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">20% or more off</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer group">
+                <input type="checkbox" name="discount" value="30" class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                <span class="text-xs text-gray-600 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">30% or more off</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer group">
+                <input type="checkbox" name="discount" value="40" class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer">
+                <span class="text-xs text-gray-600 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">40% or more off</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===== MAIN CONTENT ===== -->
+      <main class="flex-1 min-w-0">
+        <!-- Header bar -->
+        <div class="flex flex-wrap items-center gap-3 mb-5">
+          <div class="flex-1">
+            <h1 id="page-title" class="text-xl font-extrabold text-gray-900 dark:text-white">All Products</h1>
+            <p id="result-count" class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Loading...</p>
+          </div>
+          <!-- Mobile filter toggle -->
+          <button id="mobile-filter-btn" class="lg:hidden flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 hover:border-indigo-300 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            Filters
+          </button>
+          <!-- Sort -->
+          <select id="sort-select" class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="discount">Biggest Discount</option>
+            <option value="newest">Newest First</option>
+          </select>
+          <!-- View toggle -->
+          <div class="flex gap-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-1">
+            <button id="grid-view-btn" onclick="setView('grid')" class="p-1.5 rounded-lg bg-indigo-600 text-white transition-all" title="Grid view">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm0 11h7v7H3v-7zm11-11h7v7h-7V3zm0 11h7v7h-7v-7z"/></svg>
+            </button>
+            <button id="list-view-btn" onclick="setView('list')" class="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all" title="List view">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h18v2H3v-2z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active filter tags -->
+        <div id="active-filters" class="flex flex-wrap gap-2 mb-4"></div>
+
+        <!-- Products grid -->
+        <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+        <!-- No results -->
+        <div id="no-results" class="hidden text-center py-16">
+          <div class="text-6xl mb-4">🔍</div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">No products found</h3>
+          <p class="text-gray-500 dark:text-gray-400 mb-6">Try adjusting your filters or search terms</p>
+          <button onclick="clearAllFilters()" class="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors">Clear Filters</button>
+        </div>
+
+        <!-- Pagination -->
+        <div id="pagination" class="flex items-center justify-center gap-2 mt-8"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Filter Drawer -->
+  <div id="mobile-filter-overlay" class="fixed inset-0 bg-black/50 z-50 hidden" onclick="closeMobileFilter()"></div>
+  <div id="mobile-filter-drawer" class="fixed inset-y-0 left-0 w-80 max-w-full bg-white dark:bg-gray-900 z-50 overflow-y-auto transform -translate-x-full transition-transform duration-300 shadow-2xl">
+    <div class="p-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between sticky top-0 bg-white dark:bg-gray-900 z-10">
+      <h3 class="font-bold text-gray-900 dark:text-white text-lg">Filters</h3>
+      <button onclick="closeMobileFilter()" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <!-- Category filter (mobile) -->
+    <div class="p-5 border-b border-gray-100 dark:border-gray-700">
+      <h4 class="font-semibold text-sm text-gray-900 dark:text-white mb-3">Category</h4>
+      <div id="mobile-category-filters" class="space-y-2"></div>
+    </div>
+    <!-- Price (mobile) -->
+    <div class="p-5 border-b border-gray-100 dark:border-gray-700">
+      <h4 class="font-semibold text-sm text-gray-900 dark:text-white mb-3">Max Price</h4>
+      <input id="mobile-price-range" type="range" min="0" max="3000" value="3000" class="w-full">
+      <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+        <span>₹0</span>
+        <span id="mobile-price-display" class="font-semibold text-indigo-600 dark:text-indigo-400">Up to ₹3000</span>
+        <span>₹3000</span>
+      </div>
+    </div>
+    <!-- Rating (mobile) -->
+    <div class="p-5">
+      <h4 class="font-semibold text-sm text-gray-900 dark:text-white mb-3">Min Rating</h4>
+      <div class="space-y-2">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="mobile-rating" value="4.5" class="w-4 h-4 text-indigo-600">
+          <span class="flex text-yellow-400 text-sm">★★★★½</span>
+          <span class="text-xs text-gray-600 dark:text-gray-400">4.5+</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="mobile-rating" value="4" class="w-4 h-4 text-indigo-600">
+          <span class="flex text-yellow-400 text-sm">★★★★</span>
+          <span class="text-xs text-gray-600 dark:text-gray-400">4+</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="mobile-rating" value="3.5" class="w-4 h-4 text-indigo-600">
+          <span class="flex text-yellow-400 text-sm">★★★½</span>
+          <span class="text-xs text-gray-600 dark:text-gray-400">3.5+</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="mobile-rating" value="3" class="w-4 h-4 text-indigo-600">
+          <span class="flex text-yellow-400 text-sm">★★★</span>
+          <span class="text-xs text-gray-600 dark:text-gray-400">3+</span>
+        </label>
+      </div>
+    </div>
+    <div class="p-5">
+      <button onclick="applyMobileFilters(); closeMobileFilter();" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition-colors">Apply Filters</button>
+    </div>
+  </div>
+
+  <div id="footer-container"></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+  <script src="components.js"></script>
+  <script>
+    document.getElementById('header-container').innerHTML = getHeader('products.html');
+    document.getElementById('footer-container').innerHTML = getFooter();
+    initNav(); DarkMode.init(); Cart.updateBadge(); Wishlist.updateBadge();
+
+    // ---- STATE ----
+    let state = {
+      category: 'all',
+      search: '',
+      priceMax: 3000,
+      minRating: 0,
+      minDiscount: 0,
+      sort: 'relevance',
+      view: 'grid',
+      page: 1,
+      perPage: 12,
+    };
+    const ITEMS_PER_PAGE = 12;
+
+    // ---- INIT FROM URL ----
+    function initFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('category')) state.category = params.get('category');
+      if (params.get('search')) state.search = params.get('search');
+      updateUI();
+      renderProducts();
+    }
+
+    // ---- RENDER CATEGORY FILTERS ----
+    function renderCategoryFilters(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = CATEGORIES.map(cat => `
+        <label class="flex items-center gap-2 cursor-pointer group">
+          <input type="radio" name="${containerId === 'category-filters' ? 'category' : 'mobile-category'}" value="${cat.id}"
+            ${state.category === cat.id ? 'checked' : ''}
+            class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500 cursor-pointer"
+            onchange="setCategoryFilter('${cat.id}')">
+          <span class="text-xs text-gray-700 dark:text-gray-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">${cat.icon} ${cat.name}</span>
+        </label>
+      `).join('');
+    }
+
+    function setCategoryFilter(catId) {
+      state.category = catId;
+      state.page = 1;
+      renderProducts();
+      updateURL();
+    }
+
+    // ---- FILTER & SORT ----
+    function getFilteredProducts() {
+      let result = [...PRODUCTS];
+
+      // Search
+      if (state.search) {
+        const q = state.search.toLowerCase();
+        result = result.filter(p =>
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+        );
+      }
+      // Category
+      if (state.category && state.category !== 'all') {
+        result = result.filter(p => p.category === state.category);
+      }
+      // Price
+      result = result.filter(p => p.price <= state.priceMax);
+      // Rating
+      if (state.minRating > 0) result = result.filter(p => p.rating >= state.minRating);
+      // Discount
+      if (state.minDiscount > 0) result = result.filter(p => p.discount >= state.minDiscount);
+
+      // Sort
+      switch (state.sort) {
+        case 'price-asc': result.sort((a, b) => a.price - b.price); break;
+        case 'price-desc': result.sort((a, b) => b.price - a.price); break;
+        case 'rating': result.sort((a, b) => b.rating - a.rating); break;
+        case 'discount': result.sort((a, b) => b.discount - a.discount); break;
+        case 'newest': result.sort((a, b) => b.id - a.id); break;
+      }
+      return result;
+    }
+
+    // ---- RENDER PRODUCTS ----
+    function renderProducts() {
+      const filtered = getFilteredProducts();
+      const total = filtered.length;
+      const start = (state.page - 1) * ITEMS_PER_PAGE;
+      const paginated = filtered.slice(start, start + ITEMS_PER_PAGE);
+
+      const grid = document.getElementById('products-grid');
+      const noResults = document.getElementById('no-results');
+
+      document.getElementById('result-count').textContent = `${total} product${total !== 1 ? 's' : ''} found`;
+
+      if (paginated.length === 0) {
+        grid.innerHTML = '';
+        noResults.classList.remove('hidden');
+      } else {
+        noResults.classList.add('hidden');
+        if (state.view === 'grid') {
+          grid.className = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4';
+          grid.innerHTML = paginated.map(p => createProductCard(p)).join('');
+        } else {
+          grid.className = 'flex flex-col gap-4';
+          grid.innerHTML = paginated.map(p => createListCard(p)).join('');
+        }
+      }
+
+      renderPagination(total);
+      updateActiveFilters();
+    }
+
+    // ---- LIST VIEW CARD ----
+    function createListCard(product) {
+      const isWishlisted = Wishlist.has(product.id);
+      return `
+        <div class="product-card group bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 flex">
+          <div class="relative flex-shrink-0 w-48">
+            <a href="product-detail.html?id=${product.id}">
+              <img src="${product.images[0]}" alt="${product.name}" class="w-48 h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+            </a>
+            ${product.badge ? `<span class="absolute top-2 left-2 bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">${product.badge}</span>` : ''}
+          </div>
+          <div class="flex flex-col flex-1 p-5">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1">
+                <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mb-1 capitalize">${product.brand}</p>
+                <a href="product-detail.html?id=${product.id}" class="text-gray-900 dark:text-white font-semibold hover:text-indigo-600 transition-colors">${product.name}</a>
+                <div class="flex items-center gap-1 mt-1">
+                  <div class="flex text-sm">${renderStars(product.rating)}</div>
+                  <span class="text-xs text-gray-500">(${product.reviews.toLocaleString()})</span>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 line-clamp-2">${product.description}</p>
+              </div>
+              <div class="text-right flex-shrink-0">
+                <div class="text-xl font-bold text-gray-900 dark:text-white">${formatPrice(product.price)}</div>
+                ${product.originalPrice > product.price ? `
+                  <div class="text-sm text-gray-400 line-through">${formatPrice(product.originalPrice)}</div>
+                  <span class="text-xs bg-red-100 text-red-600 font-bold px-2 py-0.5 rounded-full">${product.discount}% off</span>
+                ` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-3 mt-4">
+              <button onclick="addToCartFromCard(${product.id})" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 px-4 rounded-xl transition-all hover:shadow-lg active:scale-95 flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                Add to Cart
+              </button>
+              <a href="product-detail.html?id=${product.id}" class="px-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 hover:border-indigo-300 hover:text-indigo-600 transition-all">View</a>
+              <button onclick="toggleWishlist(${product.id}, this)" class="p-2.5 border border-gray-200 dark:border-gray-600 rounded-xl ${isWishlisted ? 'text-red-500' : 'text-gray-400 hover:text-red-500'} hover:border-red-200 transition-all">
+                <svg class="w-4 h-4" fill="${isWishlisted ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- PAGINATION ----
+    function renderPagination(total) {
+      const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+      const container = document.getElementById('pagination');
+      if (totalPages <= 1) { container.innerHTML = ''; return; }
+      let html = '';
+      // Prev
+      html += `<button onclick="goToPage(${state.page - 1})" ${state.page === 1 ? 'disabled' : ''} 
+        class="px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-600 dark:text-gray-400 hover:border-indigo-300 hover:text-indigo-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+        ← Prev
+      </button>`;
+      // Pages
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= state.page - 1 && i <= state.page + 1)) {
+          html += `<button onclick="goToPage(${i})" class="w-10 h-10 rounded-xl text-sm font-semibold transition-all ${i === state.page ? 'bg-indigo-600 text-white shadow-md' : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-indigo-300 hover:text-indigo-600'}">${i}</button>`;
+        } else if (i === state.page - 2 || i === state.page + 2) {
+          html += `<span class="px-2 text-gray-400">…</span>`;
+        }
+      }
+      // Next
+      html += `<button onclick="goToPage(${state.page + 1})" ${state.page === totalPages ? 'disabled' : ''} 
+        class="px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-600 dark:text-gray-400 hover:border-indigo-300 hover:text-indigo-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+        Next →
+      </button>`;
+      container.innerHTML = html;
+    }
+
+    function goToPage(page) {
+      const filtered = getFilteredProducts();
+      const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
+      if (page < 1 || page > totalPages) return;
+      state.page = page;
+      renderProducts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- VIEW TOGGLE ----
+    function setView(v) {
+      state.view = v;
+      document.getElementById('grid-view-btn').className = `p-1.5 rounded-lg transition-all ${v === 'grid' ? 'bg-indigo-600 text-white' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700'}`;
+      document.getElementById('list-view-btn').className = `p-1.5 rounded-lg transition-all ${v === 'list' ? 'bg-indigo-600 text-white' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700'}`;
+      renderProducts();
+    }
+
+    // ---- ACTIVE FILTER TAGS ----
+    function updateActiveFilters() {
+      const container = document.getElementById('active-filters');
+      const tags = [];
+      if (state.category !== 'all') {
+        const cat = CATEGORIES.find(c => c.id === state.category);
+        tags.push({ label: cat ? cat.name : state.category, clear: () => { state.category = 'all'; renderProducts(); updateURL(); } });
+      }
+      if (state.search) tags.push({ label: `Search: "${state.search}"`, clear: () => { state.search = ''; renderProducts(); updateURL(); } });
+      if (state.priceMax < 3000) tags.push({ label: `Max $${state.priceMax}`, clear: () => { state.priceMax = 3000; renderProducts(); } });
+      if (state.minRating) tags.push({ label: `${state.minRating}+ stars`, clear: () => { state.minRating = 0; document.querySelectorAll('[name=rating]').forEach(r => r.checked = false); renderProducts(); } });
+      container.innerHTML = tags.map((t, i) => `
+        <span class="inline-flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-medium px-3 py-1.5 rounded-full border border-indigo-100 dark:border-indigo-800">
+          ${t.label}
+          <button onclick="clearFilterTag(${i})" class="hover:text-indigo-900 dark:hover:text-white ml-0.5 font-bold">×</button>
+        </span>
+      `).join('');
+      // Store clear functions
+      container._clearFns = tags.map(t => t.clear);
+    }
+
+    function clearFilterTag(idx) {
+      const container = document.getElementById('active-filters');
+      if (container._clearFns && container._clearFns[idx]) container._clearFns[idx]();
+    }
+
+    // ---- CLEAR ALL FILTERS ----
+    function clearAllFilters() {
+      state.category = 'all';
+      state.search = '';
+      state.priceMax = 3000;
+      state.minRating = 0;
+      state.minDiscount = 0;
+      state.page = 1;
+      renderCategoryFilters('category-filters');
+      document.getElementById('price-range').value = 3000;
+      document.getElementById('price-max').value = 3000;
+      document.getElementById('price-display').textContent = 'Up to ₹3000';
+      document.querySelectorAll('[name=rating]').forEach(r => r.checked = false);
+      document.querySelectorAll('[name=discount]').forEach(r => r.checked = false);
+      renderProducts();
+      updateURL();
+    }
+
+    // ---- URL SYNC ----
+    function updateURL() {
+      const params = new URLSearchParams();
+      if (state.category !== 'all') params.set('category', state.category);
+      if (state.search) params.set('search', state.search);
+      window.history.replaceState({}, '', `products.html${params.toString() ? '?' + params.toString() : ''}`);
+    }
+
+    function updateUI() {
+      // Update breadcrumb
+      const catName = state.category === 'all' ? 'All Products' : (CATEGORIES.find(c => c.id === state.category)?.name || state.category);
+      document.getElementById('breadcrumb-category').textContent = catName;
+      document.getElementById('page-title').textContent = state.search ? `Search: "${state.search}"` : catName;
+      // Pre-fill search input
+      if (state.search) {
+        const si = document.getElementById('search-input');
+        if (si) si.value = state.search;
+      }
+    }
+
+    // ---- MOBILE FILTER ----
+    function closeMobileFilter() {
+      document.getElementById('mobile-filter-overlay').classList.add('hidden');
+      document.getElementById('mobile-filter-drawer').classList.add('-translate-x-full');
+    }
+
+    function applyMobileFilters() {
+      const priceRange = document.getElementById('mobile-price-range');
+      if (priceRange) state.priceMax = parseInt(priceRange.value);
+      const rating = document.querySelector('[name=mobile-rating]:checked');
+      if (rating) state.minRating = parseFloat(rating.value);
+      state.page = 1;
+      renderProducts();
+    }
+
+    document.getElementById('mobile-filter-btn')?.addEventListener('click', () => {
+      document.getElementById('mobile-filter-overlay').classList.remove('hidden');
+      document.getElementById('mobile-filter-drawer').classList.remove('-translate-x-full');
+      renderCategoryFilters('mobile-category-filters');
+    });
+
+    // ---- EVENTS ----
+    document.getElementById('sort-select')?.addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      state.page = 1;
+      renderProducts();
+    });
+
+    document.getElementById('price-range')?.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value);
+      document.getElementById('price-display').textContent = `Up to ₹${v.toLocaleString()}`;
+      document.getElementById('price-max').value = v;
+    });
+
+    document.getElementById('mobile-price-range')?.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value);
+      document.getElementById('mobile-price-display').textContent = `Up to ₹${v.toLocaleString()}`;
+    });
+
+    document.getElementById('apply-price')?.addEventListener('click', () => {
+      state.priceMax = parseInt(document.getElementById('price-max').value) || 3000;
+      state.page = 1;
+      renderProducts();
+    });
+
+    document.getElementById('clear-filters')?.addEventListener('click', clearAllFilters);
+
+    // Rating change
+    document.querySelectorAll('[name=rating]').forEach(r => {
+      r.addEventListener('change', (e) => {
+        state.minRating = parseFloat(e.target.value);
+        state.page = 1;
+        renderProducts();
+      });
+    });
+
+    // Discount checkboxes
+    document.querySelectorAll('[name=discount]').forEach(r => {
+      r.addEventListener('change', () => {
+        const checked = [...document.querySelectorAll('[name=discount]:checked')].map(c => parseInt(c.value));
+        state.minDiscount = checked.length > 0 ? Math.min(...checked) : 0;
+        state.page = 1;
+        renderProducts();
+      });
+    });
+
+    // ---- BOOT ----
+    renderCategoryFilters('category-filters');
+    initFromURL();
+  </script>
+</body>
+</html>
